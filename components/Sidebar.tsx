@@ -8,11 +8,13 @@ import {
   ClipboardPlus,
   Scissors,
   Settings,
+  Truck,
 } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/customers", label: "Customers", icon: Users },
+  { href: "/suppliers", label: "Suppliers", icon: Truck },
   { href: "/orders/new", label: "New Booking", icon: ClipboardPlus },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -37,7 +39,7 @@ export default function Sidebar({ open = false, onNavigate }: Props) {
         </div>
         <div>
           <p className="font-serif text-lg leading-tight tracking-tight text-[#15202b]">
-            KJ COLLECTIONS
+            MA COLLECTIONS
           </p>
           <p className="text-[11px] font-medium text-slate-500">Tailor Portal</p>
         </div>

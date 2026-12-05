@@ -65,7 +65,7 @@ export default function AppHeader({ onMenuClick }: Props) {
         <div className="flex min-w-0 items-center gap-2 md:hidden">
           <Scissors className="h-4 w-4 shrink-0 text-[#a67c52]" strokeWidth={1.75} />
           <span className="truncate font-serif text-base tracking-tight text-[#15202b]">
-            KJ COLLECTIONS
+            MA COLLECTIONS
           </span>
         </div>
       </div>

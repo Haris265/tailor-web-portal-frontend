@@ -75,6 +75,57 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   delivered: "Delivered",
 };
 
+export const SUPPLIER_TYPES = [
+  { value: "karigar", label: "Karigar (Stitching)" },
+  { value: "fabric", label: "Fabric Supplier" },
+  { value: "other", label: "Other" },
+] as const;
+
+export const SUPPLIER_TYPE_LABELS: Record<string, string> = {
+  karigar: "Karigar",
+  fabric: "Fabric",
+  other: "Other",
+};
+
+export const SUPPLIER_PAYMENT_METHODS = [
+  { value: "cash", label: "Cash" },
+  { value: "bank", label: "Bank transfer" },
+  { value: "other", label: "Other" },
+] as const;
+
+export const SUPPLIER_PAYMENT_METHOD_LABELS: Record<string, string> = {
+  cash: "Cash",
+  bank: "Bank",
+  other: "Other",
+};
+
+/** Local (not UTC) YYYY-MM-DD so Karachi dates don't shift a day. */
+export function isoDate(date: Date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function todayISO(): string {
+  return isoDate();
+}
+
+/** Monday of the week containing `date` — backend weekly window is Mon–Sun. */
+export function mondayOfWeek(date: Date = new Date()): string {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const offset = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - offset);
+  return isoDate(d);
+}
+
+export function shiftISODate(value: string, days: number): string {
+  const [y, m, d] = value.split("-").map(Number);
+  const date = new Date(y, (m || 1) - 1, d || 1);
+  date.setDate(date.getDate() + days);
+  return isoDate(date);
+}
+
 export function formatRs(value: string | number | null | undefined) {
   const n = Number(value ?? 0);
   return `Rs ${n.toLocaleString("en-PK", {

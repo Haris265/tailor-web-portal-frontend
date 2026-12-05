@@ -15,7 +15,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "KJ COLLECTIONS — Tailor Portal",
+  title: "MA COLLECTIONS — Tailor Portal",
   description: "Bill book bookings, measurements, and printable slips",
 };
 
