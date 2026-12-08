@@ -187,7 +187,7 @@ export default function OrderSlipPage() {
         <section className="rounded-xl border border-stone-300 p-5 shadow-sm print:rounded-none print:border print:border-black print:p-3 print:shadow-none">
           <ShopHeader subtitle="Measurement Slip" />
           <MetaRow
-            srNo={order.sr_no}
+            srNo={customer?.serial_number || order.sr_no}
             booking={order.booking_date}
             delivery={order.delivery_date}
             name={customer?.name}
@@ -252,7 +252,7 @@ export default function OrderSlipPage() {
         <section className="rounded-xl border border-stone-300 p-5 shadow-sm print:mt-3 print:rounded-none print:border print:border-black print:p-3 print:shadow-none">
           <ShopHeader subtitle="Customer Slip" />
           <MetaRow
-            srNo={order.sr_no}
+            srNo={customer?.serial_number || order.sr_no}
             booking={order.booking_date}
             delivery={order.delivery_date}
             name={customer?.name}

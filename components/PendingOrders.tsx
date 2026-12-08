@@ -38,7 +38,10 @@ export default function PendingOrders({ orders }: { orders: Order[] }) {
               {order.customer_detail?.name ?? "Customer"}{" "}
               <span className="text-slate-300">·</span>{" "}
               <span className="text-sm text-slate-500">
-                Sr. {order.sr_no ?? order.order_number}
+                Sr.{" "}
+                {order.customer_detail?.serial_number ||
+                  order.sr_no ||
+                  order.order_number}
               </span>
             </p>
             <p className="mt-0.5 text-sm text-slate-500">

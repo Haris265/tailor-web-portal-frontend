@@ -43,6 +43,20 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
+function apiErrorMessage(err: unknown, fallback: string) {
+  const anyErr = err as { response?: { data?: Record<string, unknown> } };
+  const data = anyErr?.response?.data;
+  if (data && typeof data === "object") {
+    for (const value of Object.values(data)) {
+      if (typeof value === "string") return value;
+      if (Array.isArray(value) && typeof value[0] === "string") {
+        return value[0];
+      }
+    }
+  }
+  return err instanceof Error && err.message ? err.message : fallback;
+}
+
 function NewOrderForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -54,6 +68,7 @@ function NewOrderForm() {
   );
   const [customerId, setCustomerId] = useState(presetCustomer);
   const [name, setName] = useState("");
+  const [customerSerial, setCustomerSerial] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [bookingDate, setBookingDate] = useState(todayISO);
@@ -160,6 +175,9 @@ function NewOrderForm() {
       name: name.trim(),
       phone: localPhone,
       address: address.trim(),
+      ...(customerSerial.trim()
+        ? { serial_number: customerSerial.trim() }
+        : {}),
     });
     return data.id;
   }
@@ -192,11 +210,9 @@ function NewOrderForm() {
       });
       router.push(`/orders/${data.id}/slip`);
     } catch (err) {
-      const message =
-        err instanceof Error && err.message
-          ? err.message
-          : "Could not create the booking. Please try again.";
-      setError(message);
+      setError(
+        apiErrorMessage(err, "Could not create the booking. Please try again.")
+      );
       setSubmitting(false);
     }
   }
@@ -261,6 +277,20 @@ function NewOrderForm() {
                   </option>
                 ))}
               </select>
+            </div>
+          ) : null}
+
+          {mode === "new" ? (
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-400">
+                Serial number (optional)
+              </label>
+              <input
+                value={customerSerial}
+                onChange={(e) => setCustomerSerial(e.target.value)}
+                placeholder="Leave blank to auto-generate"
+                className="input-pro"
+              />
             </div>
           ) : null}
 

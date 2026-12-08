@@ -116,7 +116,7 @@ export default function CustomerOrderHistory({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium text-[#15202b]">
-                        {o.sr_no ?? o.order_number}
+                        {customerSerial || o.sr_no || o.order_number}
                       </p>
                       <p className="mt-0.5 text-sm text-slate-500">
                         {o.booking_date} → {o.delivery_date}
@@ -176,7 +176,7 @@ export default function CustomerOrderHistory({
                   {pageOrders.map((o) => (
                     <tr key={o.id}>
                       <td className="font-medium text-[#15202b]">
-                        {o.sr_no ?? o.order_number}
+                        {customerSerial || o.sr_no || o.order_number}
                       </td>
                       <td className="text-slate-500">
                         {o.booking_date} → {o.delivery_date}

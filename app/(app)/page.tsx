@@ -429,7 +429,9 @@ function DashboardContent() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium text-[#15202b]">
-                        {o.sr_no ?? o.order_number}
+                        {o.customer_detail?.serial_number ||
+                          o.sr_no ||
+                          o.order_number}
                       </p>
                       {o.customer_detail ? (
                         <Link
@@ -497,7 +499,9 @@ function DashboardContent() {
                   {orders.map((o) => (
                     <tr key={o.id}>
                       <td className="font-medium text-[#15202b]">
-                        {o.sr_no ?? o.order_number}
+                        {o.customer_detail?.serial_number ||
+                          o.sr_no ||
+                          o.order_number}
                       </td>
                       <td>
                         {o.customer_detail ? (

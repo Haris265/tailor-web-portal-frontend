@@ -372,7 +372,7 @@ function CustomerDetailContent() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-medium text-[#15202b]">
-                            {o.sr_no ?? o.order_number}
+                            {customer.serial_number || o.sr_no || o.order_number}
                           </p>
                           <p className="mt-0.5 text-sm text-slate-400">
                             {o.booking_date} → {o.delivery_date}
@@ -432,7 +432,7 @@ function CustomerDetailContent() {
                       {orders.map((o) => (
                         <tr key={o.id}>
                           <td className="font-medium">
-                            {o.sr_no ?? o.order_number}
+                            {customer.serial_number || o.sr_no || o.order_number}
                           </td>
                           <td className="text-slate-400">
                             {o.booking_date} → {o.delivery_date}
