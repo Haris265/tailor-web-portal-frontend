@@ -78,12 +78,14 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
 export const SUPPLIER_TYPES = [
   { value: "karigar", label: "Karigar (Stitching)" },
   { value: "fabric", label: "Fabric Supplier" },
+  { value: "cutter", label: "Cutter" },
   { value: "other", label: "Other" },
 ] as const;
 
 export const SUPPLIER_TYPE_LABELS: Record<string, string> = {
   karigar: "Karigar",
   fabric: "Fabric",
+  cutter: "Cutter",
   other: "Other",
 };
 

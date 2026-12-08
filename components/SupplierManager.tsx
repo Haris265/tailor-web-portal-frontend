@@ -32,11 +32,14 @@ type FormState = {
   phone: string;
   address: string;
   supplier_type: string;
+  custom_type: string;
   default_rate_per_suit: string;
   notes: string;
   is_active: boolean;
   rates: Record<string, string>;
 };
+
+const CUSTOM_TYPE = "__custom__";
 
 function emptyRates(): Record<string, string> {
   return Object.fromEntries(
@@ -50,6 +53,7 @@ function emptyForm(): FormState {
     phone: "",
     address: "",
     supplier_type: "karigar",
+    custom_type: "",
     default_rate_per_suit: "",
     notes: "",
     is_active: true,
@@ -106,6 +110,9 @@ export default function SupplierManager() {
   }
 
   function startEdit(supplier: Supplier) {
+    const knownType = SUPPLIER_TYPES.some(
+      (type) => type.value === supplier.supplier_type
+    );
     setEditingId(supplier.id);
     setError("");
     setMessage("");
@@ -113,7 +120,8 @@ export default function SupplierManager() {
       name: supplier.name,
       phone: supplier.phone ?? "",
       address: supplier.address ?? "",
-      supplier_type: supplier.supplier_type,
+      supplier_type: knownType ? supplier.supplier_type : CUSTOM_TYPE,
+      custom_type: knownType ? "" : supplier.supplier_type,
       default_rate_per_suit: String(supplier.default_rate_per_suit ?? ""),
       notes: supplier.notes ?? "",
       is_active: supplier.is_active,
@@ -140,11 +148,19 @@ export default function SupplierManager() {
     const rateEntries = Object.entries(form.rates).filter(
       ([, value]) => value.trim() !== ""
     );
+    const supplierType =
+      form.supplier_type === CUSTOM_TYPE
+        ? form.custom_type.trim()
+        : form.supplier_type;
+    if (!supplierType) {
+      setError("Custom supplier type is required.");
+      return;
+    }
     const payload = {
       name: form.name.trim(),
       phone: form.phone || "",
       address: form.address.trim(),
-      supplier_type: form.supplier_type,
+      supplier_type: supplierType,
       notes: form.notes.trim(),
       is_active: form.is_active,
       default_rate_per_suit: Number(form.default_rate_per_suit || 0).toFixed(2),
@@ -295,7 +311,12 @@ export default function SupplierManager() {
             <select
               value={form.supplier_type}
               onChange={(e) =>
-                setForm({ ...form, supplier_type: e.target.value })
+                setForm({
+                  ...form,
+                  supplier_type: e.target.value,
+                  custom_type:
+                    e.target.value === CUSTOM_TYPE ? form.custom_type : "",
+                })
               }
               className="input-pro"
             >
@@ -304,7 +325,20 @@ export default function SupplierManager() {
                   {type.label}
                 </option>
               ))}
+              <option value={CUSTOM_TYPE}>+ Custom type…</option>
             </select>
+            {form.supplier_type === CUSTOM_TYPE ? (
+              <input
+                value={form.custom_type}
+                onChange={(e) =>
+                  setForm({ ...form, custom_type: e.target.value })
+                }
+                placeholder="Enter custom type (e.g. Darzi)"
+                aria-label="Custom supplier type"
+                className="input-pro mt-2"
+                required
+              />
+            ) : null}
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-slate-500">

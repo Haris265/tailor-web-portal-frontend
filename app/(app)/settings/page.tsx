@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { EyeOff, Loader2, Plus, Trash2 } from "lucide-react";
 import {
   createCatalogItem,
   deleteCatalogItem,
@@ -35,7 +35,7 @@ export default function SettingsPage() {
     setLoading(true);
     setError("");
     try {
-      const { data } = await listCatalogItems();
+      const { data } = await listCatalogItems({ active: 1 });
       setItems(data);
       const next: Record<
         number,
@@ -82,15 +82,24 @@ export default function SettingsPage() {
         default_rate: Number(draft.default_rate || 0).toFixed(2),
         is_active: draft.is_active,
       });
-      setItems((prev) => prev.map((item) => (item.id === id ? data : item)));
-      setDrafts((prev) => ({
-        ...prev,
-        [id]: {
-          name: data.name,
-          default_rate: String(data.default_rate ?? "0"),
-          is_active: data.is_active,
-        },
-      }));
+      if (data.is_active) {
+        setItems((prev) => prev.map((item) => (item.id === id ? data : item)));
+        setDrafts((prev) => ({
+          ...prev,
+          [id]: {
+            name: data.name,
+            default_rate: String(data.default_rate ?? "0"),
+            is_active: data.is_active,
+          },
+        }));
+      } else {
+        setItems((prev) => prev.filter((item) => item.id !== id));
+        setDrafts((prev) => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      }
       setMessage(`Saved ${data.name}.`);
     } catch {
       setError("Failed to save item.");
@@ -107,11 +116,31 @@ export default function SettingsPage() {
     setError("");
     setMessage("");
     try {
+      await updateCatalogItem(id, { is_active: false });
+      await load();
+      setMessage(`Hid ${item.name}.`);
+    } catch {
+      setError("Failed to hide item.");
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  async function deleteItem(id: number) {
+    const item = items.find((row) => row.id === id);
+    if (!item) return;
+    if (!confirm(`Delete "${item.name}" permanently? This cannot be undone.`)) {
+      return;
+    }
+    setSavingId(id);
+    setError("");
+    setMessage("");
+    try {
       await deleteCatalogItem(id);
       await load();
-      setMessage(`Deactivated ${item.name}.`);
+      setMessage(`Deleted ${item.name}.`);
     } catch {
-      setError("Failed to deactivate item.");
+      setError("Failed to delete item.");
     } finally {
       setSavingId(null);
     }
@@ -250,12 +279,23 @@ export default function SettingsPage() {
                           type="button"
                           disabled={savingId === item.id}
                           onClick={() => deactivateItem(item.id)}
-                          className="btn-secondary min-h-10 justify-center px-3 text-xs text-red-600"
+                          className="btn-secondary min-h-10 justify-center px-3 text-xs"
                         >
-                          <Trash2 className="h-3 w-3" />
+                          <EyeOff className="h-3 w-3" />
                           Hide
                         </button>
                       ) : null}
+                      <button
+                        type="button"
+                        disabled={savingId === item.id}
+                        onClick={() => deleteItem(item.id)}
+                        aria-label={`Delete ${item.name}`}
+                        title="Delete permanently"
+                        className="btn-secondary min-h-10 justify-center px-3 text-xs text-red-600"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        Delete
+                      </button>
                     </div>
                   </div>
                 );
@@ -339,12 +379,22 @@ export default function SettingsPage() {
                                 type="button"
                                 disabled={savingId === item.id}
                                 onClick={() => deactivateItem(item.id)}
-                                className="btn-secondary px-2 py-1 text-xs text-red-600"
+                                className="btn-secondary px-2 py-1 text-xs"
                               >
-                                <Trash2 className="h-3 w-3" />
+                                <EyeOff className="h-3 w-3" />
                                 Hide
                               </button>
                             ) : null}
+                            <button
+                              type="button"
+                              disabled={savingId === item.id}
+                              onClick={() => deleteItem(item.id)}
+                              aria-label={`Delete ${item.name}`}
+                              title="Delete permanently"
+                              className="btn-secondary px-2 py-1 text-xs text-red-600"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
                           </div>
                         </td>
                       </tr>
